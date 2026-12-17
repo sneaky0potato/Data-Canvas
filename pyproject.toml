@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "datacanvas"
+dynamic = ["version"]
+description = "A local board of interactive plots (incl. xmgrace .agr), notes, images, videos and 2D maps"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+datacanvas = "datacanvas.cli:main"
+
+[tool.hatch.version]
+path = "datacanvas/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["datacanvas"]
+
+# The web app stays at the repo root (opens from a checkout / GitHub Pages); wheels get a copy.
+[tool.hatch.build.targets.wheel.force-include]
+"index.html" = "datacanvas/web/index.html"
+"script.js" = "datacanvas/web/script.js"
+"styles.css" = "datacanvas/web/styles.css"
+"vendor" = "datacanvas/web/vendor"

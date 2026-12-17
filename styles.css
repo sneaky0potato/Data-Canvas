@@ -124,6 +124,7 @@ header {
     flex-direction: column;
     
     position: absolute;
+    cursor: grab;
 }
 
 .text-block {
@@ -154,6 +155,21 @@ header {
     overflow-x: hidden;
     flex-grow: 1;
 }
+.text-block .markdown-preview {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 80px;
+    border: 1px solid #e2e2e2;
+    padding: 8px;
+    border-radius: 4px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-grow: 1;
+    background-color: #fafafa;
+    line-height: 1.5;
+}
 .text-block textarea:not([readonly]) {
     font-family: monospace;
     font-size: 13px;
@@ -177,33 +193,33 @@ header {
     cursor: grabbing;
 }
 
-/* Basic styling for rendered Markdown elements within the textarea (keep as is) */
-.text-block textarea h1,
-.text-block textarea h2,
-.text-block textarea h3,
-.text-block textarea h4,
-.text-block textarea h5,
-.text-block textarea h6 {
+/* Markdown preview styling */
+.text-block .markdown-preview h1,
+.text-block .markdown-preview h2,
+.text-block .markdown-preview h3,
+.text-block .markdown-preview h4,
+.text-block .markdown-preview h5,
+.text-block .markdown-preview h6 {
     margin-top: 0.8em;
     margin-bottom: 0.4em;
     line-height: 1.2;
     color: #222;
 }
-.text-block textarea h1 { font-size: 1.8em; border-bottom: 1px solid #eee; padding-bottom: 0.2em;}
-.text-block textarea h2 { font-size: 1.5em; }
-.text-block textarea h3 { font-size: 1.3em; }
-.text-block textarea p { margin-bottom: 0.8em; line-height: 1.5; }
-.text-block textarea ul,
-.text-block textarea ol {
+.text-block .markdown-preview h1 { font-size: 1.8em; border-bottom: 1px solid #eee; padding-bottom: 0.2em;}
+.text-block .markdown-preview h2 { font-size: 1.5em; }
+.text-block .markdown-preview h3 { font-size: 1.3em; }
+.text-block .markdown-preview p { margin-bottom: 0.8em; line-height: 1.5; }
+.text-block .markdown-preview ul,
+.text-block .markdown-preview ol {
     margin-left: 25px;
     margin-bottom: 0.8em;
     list-style-type: disc;
 }
-.text-block textarea ol {
+.text-block .markdown-preview ol {
     list-style-type: decimal;
 }
-.text-block textarea li { margin-bottom: 0.2em; }
-.text-block textarea pre {
+.text-block .markdown-preview li { margin-bottom: 0.2em; }
+.text-block .markdown-preview pre {
     background-color: #eee;
     padding: 10px;
     border-radius: 4px;
@@ -211,24 +227,24 @@ header {
     font-family: monospace;
     white-space: pre-wrap;
 }
-.text-block textarea code {
+.text-block .markdown-preview code {
     font-family: monospace;
     background-color: #f0f0f0;
     padding: 2px 4px;
     border-radius: 3px;
 }
-.text-block textarea blockquote {
+.text-block .markdown-preview blockquote {
     border-left: 4px solid #b3d9ff;
     padding-left: 15px;
     margin-left: 0;
     color: #666;
     font-style: italic;
 }
-.text-block textarea a {
+.text-block .markdown-preview a {
     color: #007bff;
     text-decoration: none;
 }
-.text-block textarea a:hover {
+.text-block .markdown-preview a:hover {
     text-decoration: underline;
 }
 
@@ -244,31 +260,26 @@ header {
     overflow: hidden;
 }
 
-.plot-block .resize-handle {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 15px;
-    height: 15px;
-    background: transparent;
-    cursor: nwse-resize;
-    z-index: 1;
-    border-bottom: 3px solid #666;
-    border-right: 3px solid #666;
-    border-bottom-right-radius: 4px;
-}
-
-.block-header h4[contenteditable="true"] {
-    outline: 1px dashed #007bff;
-    background-color: #e6f2ff;
-    padding: 2px 5px;
-    border-radius: 3px;
-    min-width: 50px;
-}
 .block-header h4 {
     margin: 0;
     flex-grow: 1;
     padding-right: 10px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.block-header h4.editing {
+    background-color: #fff8dd;
+    outline: 1px solid #c9b458;
+    border-radius: 3px;
+    padding: 2px 6px;
+    white-space: normal;
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
 }
 
 .block-header .header-controls {
@@ -320,7 +331,7 @@ header {
     font-size: 0.9em;
     padding-bottom: 10px;
     flex-shrink: 0;
-    max-height: calc(100% - 60px); /* Approx. 60px for header. Allows plot controls to scroll within block */
+    max-height: clamp(170px, 48%, 320px);
     overflow-y: auto;
     padding-right: 15px;
     box-sizing: border-box;
@@ -329,11 +340,26 @@ header {
 .plot-container {
     width: 100%;
     flex-grow: 1;
-    min-height: 0;
+    min-height: 220px;
+    height: 100%;
     margin-top: 15px;
     background-color: transparent;
     border-radius: 4px;
     overflow: hidden;
+}
+.plot-container .uplot {
+    width: 100%;
+    font-family: "Times New Roman", Times, serif;
+}
+.plot-container:empty::before {
+    content: "No plot rendered yet. Use settings to add a trace, then click Render/Update Plot.";
+    display: block;
+    color: #666;
+    font-size: 0.9em;
+    padding: 10px;
+}
+.plot-controls.hidden + .plot-container {
+    margin-top: 0;
 }
 
 .plot-controls section {
@@ -454,11 +480,199 @@ header {
     background-color: #218838;
 }
 
-/* Toastify-JS customizations (optional) */
-.toastify {
-    border-radius: 5px !important;
-    font-size: 0.95em !important;
+/* Self-contained toast notifications (replaces Toastify) */
+.toast-layer {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
 }
-.toastify.toastify-right {
-    right: 20px !important;
+.toast {
+    pointer-events: auto;
+    cursor: pointer;
+    min-width: 220px;
+    max-width: 360px;
+    padding: 12px 16px;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 0.95em;
+    line-height: 1.35;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    background: linear-gradient(to right, #4facfe, #00f2fe);
 }
+.toast.toast-show {
+    opacity: 1;
+    transform: translateX(0);
+}
+.toast-success { background: linear-gradient(to right, #00b09b, #96c93d); }
+.toast-error   { background: linear-gradient(to right, #ff5f6d, #ffc371); }
+.toast-warning { background: linear-gradient(to right, #f7b733, #fc4a1a); }
+.toast-info    { background: linear-gradient(to right, #4facfe, #00f2fe); }
+
+@media (max-width: 960px) {
+    .controls {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .file-upload-area,
+    .add-block-area {
+        width: auto;
+    }
+
+    .text-block {
+        min-width: 220px;
+        width: min(92vw, 380px);
+    }
+
+    .plot-block {
+        min-width: 300px;
+        width: min(92vw, 650px);
+    }
+}
+
+/* Hover read-out on line plots */
+.dc-tip {
+    display: none;
+    position: absolute;
+    z-index: 30;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #999;
+    border-radius: 4px;
+    padding: 4px 7px;
+    font: 12px/1.35 "Times New Roman", Times, serif;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+.dc-tip-rest { margin-top: 3px; padding-top: 3px; border-top: 1px solid #ddd; color: #444; }
+.dc-tip-sw { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; vertical-align: middle; }
+.dc-hover-ring {
+    display: none;
+    position: absolute;
+    z-index: 29;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #000;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+/* Media (image / gif / video) blocks */
+.media-block {
+    width: 500px;
+    min-width: 200px;
+    height: 400px;
+    min-height: 150px;
+    box-sizing: border-box;
+    resize: both;
+    overflow: hidden;
+}
+.media-container {
+    flex-grow: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.media-container img,
+.media-container video {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+.media-container.media-empty {
+    color: #666;
+    font-size: 0.9em;
+}
+.media-caption {
+    flex-shrink: 0;
+    margin-top: 6px;
+    font-size: 0.92em;
+    line-height: 1.4;
+    color: #333;
+}
+.media-caption p { margin: 0.2em 0; }
+
+/* 2D (heatmap) blocks */
+.heatmap-block {
+    width: 650px;
+    min-width: 360px;
+    height: 550px;
+    min-height: 320px;
+    box-sizing: border-box;
+    resize: both;
+    overflow: hidden;
+}
+.heatmap-controls label { margin-right: 6px; white-space: nowrap; }
+.heatmap-controls input[type="text"] { width: 110px; }
+.heatmap-controls input[type="number"] { width: 80px; }
+.heatmap-container {
+    position: relative;
+    flex-grow: 1;
+    min-height: 160px;
+    overflow: hidden;
+    cursor: crosshair;
+}
+.heatmap-container canvas { display: block; }
+.heatmap-zoombox {
+    display: none;
+    position: absolute;
+    border: 1px dashed #333;
+    background: rgba(80, 120, 200, 0.15);
+    pointer-events: none;
+}
+.heatmap-tip {
+    display: none;
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    font: 12px "Times New Roman", Times, serif;
+    pointer-events: none;
+}
+
+/* Read-only standalone page (window.__DATA_CANVAS_EMBEDDED__): hide every editing surface,
+   keep the plots interactive (zoom / pan / hover). */
+.dc-readonly .board-management,
+.dc-readonly .controls,
+.dc-readonly .header-controls,
+.dc-readonly .plot-controls,
+.dc-readonly .resize-handle {
+    display: none !important;
+}
+.dc-readonly .block-header {
+    cursor: default;
+}
+.dc-readonly .block {
+    resize: none;
+}
+.dc-readonly .text-block {
+    max-width: none;   /* standalone pages set wide report-style text blocks explicitly */
+}
+
+/* dragging a plot legend */
+.dc-legend-dragging, .dc-legend-dragging * { cursor: move !important; }
+
+/* "Saving to file: ..." under the board name */
+.bound-file { margin: 4px 0 0; font-size: 0.85em; color: #2e7d32; word-break: break-all; }
+
+/* LaTeX math (MathJax SVG) inside Markdown */
+.dc-math svg { vertical-align: middle; }
+.dc-math-display { display: block; text-align: center; margin: 0.6em 0; overflow-x: auto; overflow-y: hidden; }
+.dc-math-display svg { max-width: 100%; }
+.dc-math-pending { font-family: monospace; color: #666; }

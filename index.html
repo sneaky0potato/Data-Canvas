@@ -3,21 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PlotBoard</title>
+    <title>Data Canvas</title>
+    <!-- All assets are local so the app works fully offline (file://). -->
+    <link rel="stylesheet" href="vendor/uPlot.min.css">
     <link rel="stylesheet" href="styles.css">
-    <!-- Plotly.js CDN -->
-    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
-    <!-- Toastify-JS for notifications -->
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <!-- uPlot for lightweight, fast charting -->
+    <script defer src="vendor/uPlot.iife.min.js"></script>
     <!-- Marked.js for Markdown parsing -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script defer src="vendor/marked.min.js"></script>
     <!-- DOMPurify for HTML sanitization -->
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+    <script defer src="vendor/purify.min.js"></script>
+    <!-- MathJax (TeX -> SVG, all extensions bundled, no web fonts) for $...$ / $$...$$ in Markdown -->
+    <script>window.MathJax = { startup: { typeset: false }, svg: { fontCache: 'none' }, tex: { packages: { '[+]': ['ams'] } } };</script>
+    <script defer src="vendor/tex-svg-full.js"></script>
 </head>
 <body>
     <header>
-        <h1></h1>
+        <h1>Data Canvas</h1>
     </header>
 
     <div class="board-management">
@@ -31,13 +33,19 @@
         </select>
         <button id="loadBoardBtn">Load Selected Board</button>
         <button id="deleteBoardBtn">Delete Selected Board</button>
+        <hr>
+        <button id="exportBoardFileBtn" title="Save this board, including its data, as a .json file">Export Board File</button>
+        <button id="importBoardFileBtn" title="Open a board .json file exported from Data Canvas">Import Board File</button>
+        <input type="file" id="importBoardFileInput" accept=".json,application/json" hidden>
+        <button id="exportStandaloneBtn" title="One self-contained, read-only .html page with all data embedded">Export Standalone HTML</button>
+        <button id="exportStaticBtn" title="A plain .html page with the plots as images and no JavaScript: opens anywhere, including mail apps and phones">Export Static HTML</button>
         <p id="currentBoardNameDisplay">Current Board: New Board</p>
     </div>
 
     <div class="controls">
         <div class="file-upload-area">
-            <h3>Upload Data Files (.dat, .csv, .tsv, .txt)</h3>
-            <input type="file" id="fileInput" multiple accept=".dat,.csv,.tsv,.txt">
+            <h3>Upload Data Files (.dat, .csv, .tsv, .txt, .agr) or media (.png, .jpg, .svg, .gif, .mp4, .webm)</h3>
+            <input type="file" id="fileInput" multiple accept=".dat,.csv,.tsv,.txt,.agr,.png,.jpg,.jpeg,.gif,.svg,.webp,.mp4,.webm">
             <div id="uploadedFilesList">
                 <h4>Uploaded Files (Data is stored with the board):</h4>
                 <ul></ul>
@@ -47,6 +55,8 @@
             <h3>Add Content Blocks</h3>
             <button id="addTextBlockBtn">Add Text Block</button>
             <button id="addPlotBlockBtn">Add Plot Block</button>
+            <button id="addHeatmapBlockBtn" title="z(x, y) from an uploaded x y z or matrix file">Add 2D Plot (Heatmap)</button>
+            <button id="addMediaBlockBtn" title="png, jpg, svg, webp, gif, mp4, webm">Add Image / Video Block</button>
         </div>
     </div>
 
@@ -54,6 +64,6 @@
         <!-- Blocks will be added here by JavaScript -->
     </main>
 
-    <script src="script.js"></script>
+    <script defer src="script.js"></script>
 </body>
 </html>
