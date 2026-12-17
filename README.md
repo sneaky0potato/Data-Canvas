@@ -150,5 +150,5 @@ MIT License
 ---
 
 ## 👤 Author
-Built with CODEX
+AI and I
 
